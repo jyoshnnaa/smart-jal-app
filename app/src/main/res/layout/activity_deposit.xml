@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F7FA"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Title -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Deposit Status 💧"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:layout_marginBottom="20dp"/>
+
+        <!-- ================= WATER CANS SECTION ================= -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Water Cans 🧴"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tvCanDelivered"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cans Delivered: 0"
+            android:textSize="16sp"
+            android:padding="12dp"
+            android:background="#E3F2FD"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tvCanCancelled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cans Cancelled: 0"
+            android:textSize="16sp"
+            android:padding="12dp"
+            android:background="#FFEBEE"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tvCanActive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cans Active: 0"
+            android:textSize="16sp"
+            android:padding="12dp"
+            android:background="#E8F5E9"
+            android:layout_marginBottom="20dp"/>
+
+        <!-- ================= WATER TANKER SECTION ================= -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Water Tanker 🚛"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tvTankerDelivered"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tankers Delivered: 0"
+            android:textSize="16sp"
+            android:padding="12dp"
+            android:background="#E3F2FD"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tvTankerCancelled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tankers Cancelled: 0"
+            android:textSize="16sp"
+            android:padding="12dp"
+            android:background="#FFEBEE"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tvTankerActive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tankers Active: 0"
+            android:textSize="16sp"
+            android:padding="12dp"
+            android:background="#E8F5E9"/>
+
+    </LinearLayout>
+
+</ScrollView>

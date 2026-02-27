@@ -1,0 +1,16 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Default color (Blue) -->
+    <solid android:color="#2196F3"/>
+
+    <!-- Rounded corners -->
+    <corners android:radius="20dp"/>
+
+    <!-- Optional padding inside -->
+    <padding
+        android:left="10dp"
+        android:right="10dp"
+        android:top="4dp"
+        android:bottom="4dp"/>
+
+</shape>
