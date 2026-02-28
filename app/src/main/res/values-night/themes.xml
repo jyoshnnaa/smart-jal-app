@@ -1,18 +1,15 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
 
-    <style name="Base.Theme.SmartJal" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.SmartJal" parent="Theme.Material3.DayNight.NoActionBar">
 
-        <!-- Disable dark mode -->
-        <item name="android:forceDarkAllowed">false</item>
+        <item name="colorPrimary">#1565C0</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
 
-        <!-- Keep white background even in dark -->
-        <item name="android:windowBackground">@color/white</item>
+        <item name="colorSecondary">#29B6F6</item>
 
-        <item name="colorPrimary">#0066FF</item>
-        <item name="colorPrimaryContainer">#0066FF</item>
+        <item name="android:statusBarColor">?attr/colorPrimary</item>
 
     </style>
-
-    <style name="Theme.SmartJal" parent="Base.Theme.SmartJal" />
 
 </resources>

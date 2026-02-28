@@ -1,20 +1,19 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
 
-    <!-- Base application theme -->
-    <style name="Base.Theme.SmartJal" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Base Theme -->
+    <style name="Theme.SmartJal" parent="Theme.Material3.DayNight.NoActionBar">
 
-        <!-- Force Light Mode -->
-        <item name="android:forceDarkAllowed">false</item>
+        <!-- Primary brand color -->
+        <item name="colorPrimary">#1976D2</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
 
-        <!-- Splash / App Background -->
-        <item name="android:windowBackground">@color/white</item>
+        <!-- Secondary -->
+        <item name="colorSecondary">#03A9F4</item>
 
-        <!-- Optional Primary Colors -->
-        <item name="colorPrimary">#0066FF</item>
-        <item name="colorPrimaryContainer">#0066FF</item>
+        <!-- Status bar -->
+        <item name="android:statusBarColor">?attr/colorPrimary</item>
 
     </style>
-
-    <style name="Theme.SmartJal" parent="Base.Theme.SmartJal" />
 
 </resources>

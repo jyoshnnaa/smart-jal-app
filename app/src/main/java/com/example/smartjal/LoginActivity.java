@@ -2,8 +2,11 @@ package com.example.smartjal;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -16,6 +19,7 @@ public class LoginActivity extends AppCompatActivity {
     EditText email, password;
     Button loginBtn;
     TextView goRegister;
+    ImageView dropLogo;
 
     FirebaseAuth mAuth;
 
@@ -38,11 +42,31 @@ public class LoginActivity extends AppCompatActivity {
         password = findViewById(R.id.password);
         loginBtn = findViewById(R.id.loginBtn);
         goRegister = findViewById(R.id.goRegister);
+        dropLogo = findViewById(R.id.dropLogo);
+
+        // ================= STEP 5 – PREMIUM ANIMATIONS =================
+
+        // Fade-in whole screen
+        View root = findViewById(android.R.id.content);
+        root.setAlpha(0f);
+        root.animate().alpha(1f).setDuration(700);
+
+        // Logo Pop Animation
+        dropLogo.setScaleX(0f);
+        dropLogo.setScaleY(0f);
+
+        dropLogo.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(800)
+                .setInterpolator(new OvershootInterpolator());
+
+        // ================================================================
 
         // Go to Register
-        goRegister.setOnClickListener(v -> {
-            startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
-        });
+        goRegister.setOnClickListener(v ->
+                startActivity(new Intent(LoginActivity.this, RegisterActivity.class))
+        );
 
         // Login logic
         loginBtn.setOnClickListener(v -> {
