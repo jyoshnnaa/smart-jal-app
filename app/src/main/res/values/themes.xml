@@ -1,9 +1,20 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
+    <!-- Base application theme -->
     <style name="Base.Theme.SmartJal" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+        <!-- Force Light Mode -->
+        <item name="android:forceDarkAllowed">false</item>
+
+        <!-- Splash / App Background -->
+        <item name="android:windowBackground">@color/white</item>
+
+        <!-- Optional Primary Colors -->
+        <item name="colorPrimary">#0066FF</item>
+        <item name="colorPrimaryContainer">#0066FF</item>
+
     </style>
 
     <style name="Theme.SmartJal" parent="Base.Theme.SmartJal" />
+
 </resources>

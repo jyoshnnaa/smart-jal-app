@@ -1,7 +1,18 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
     <style name="Base.Theme.SmartJal" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+
+        <!-- Disable dark mode -->
+        <item name="android:forceDarkAllowed">false</item>
+
+        <!-- Keep white background even in dark -->
+        <item name="android:windowBackground">@color/white</item>
+
+        <item name="colorPrimary">#0066FF</item>
+        <item name="colorPrimaryContainer">#0066FF</item>
+
     </style>
+
+    <style name="Theme.SmartJal" parent="Base.Theme.SmartJal" />
+
 </resources>
