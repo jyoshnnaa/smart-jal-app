@@ -2,12 +2,15 @@ package com.example.smartjal;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
+import android.util.Patterns;
+import android.view.View;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -18,7 +21,8 @@ import java.util.Map;
 public class RegisterActivity extends AppCompatActivity {
 
     EditText fullName, phone, email, password;
-    Button registerBtn;
+    MaterialButton registerBtn;
+    TextView loginText;
 
     FirebaseAuth mAuth;
     FirebaseFirestore db;
@@ -28,76 +32,105 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
-        // ✅ Correct IDs (match XML)
-        fullName = findViewById(R.id.name);
-        phone = findViewById(R.id.phone);
-        email = findViewById(R.id.email);
-        password = findViewById(R.id.password);
-        registerBtn = findViewById(R.id.registerBtn);
+        fullName = findViewById(R.id.etFullName);
+        phone = findViewById(R.id.etPhone);
+        email = findViewById(R.id.etEmail);
+        password = findViewById(R.id.etPassword);
+        registerBtn = findViewById(R.id.btnRegister);
+        loginText = findViewById(R.id.tvLogin);
 
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        registerBtn.setOnClickListener(v -> {
+        // Go to Login
+        loginText.setOnClickListener(v ->
+                startActivity(new Intent(RegisterActivity.this, LoginActivity.class))
+        );
 
-            String name = fullName.getText().toString().trim();
-            String phoneNumber = phone.getText().toString().trim();
-            String userEmail = email.getText().toString().trim();
-            String userPassword = password.getText().toString().trim();
+        registerBtn.setOnClickListener(v -> registerUser());
+    }
 
-            if (name.isEmpty() || phoneNumber.isEmpty()
-                    || userEmail.isEmpty() || userPassword.isEmpty()) {
+    private void registerUser() {
 
-                Toast.makeText(this, "Fill all fields", Toast.LENGTH_SHORT).show();
-                return;
-            }
+        String name = fullName.getText().toString().trim();
+        String phoneNumber = phone.getText().toString().trim();
+        String userEmail = email.getText().toString().trim();
+        String userPassword = password.getText().toString().trim();
 
-            mAuth.createUserWithEmailAndPassword(userEmail, userPassword)
-                    .addOnCompleteListener(task -> {
+        // 🔹 STEP 5 - PROFESSIONAL VALIDATION
 
-                        if (task.isSuccessful()) {
+        if (name.isEmpty()) {
+            fullName.setError("Full name required");
+            fullName.requestFocus();
+            return;
+        }
 
-                            FirebaseUser user = mAuth.getCurrentUser();
+        if (phoneNumber.isEmpty() || phoneNumber.length() < 10) {
+            phone.setError("Enter valid phone number");
+            phone.requestFocus();
+            return;
+        }
 
-                            if (user == null) {
-                                Toast.makeText(this,
-                                        "User is null",
-                                        Toast.LENGTH_SHORT).show();
-                                return;
-                            }
+        if (userEmail.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
+            email.setError("Enter valid email");
+            email.requestFocus();
+            return;
+        }
 
-                            String userId = user.getUid();
+        if (userPassword.isEmpty() || userPassword.length() < 6) {
+            password.setError("Password must be at least 6 characters");
+            password.requestFocus();
+            return;
+        }
 
-                            Map<String, Object> userMap = new HashMap<>();
-                            userMap.put("fullName", name);
-                            userMap.put("phone", phoneNumber);
-                            userMap.put("email", userEmail);
+        // 🔹 Disable button & show loading state
+        registerBtn.setEnabled(false);
+        registerBtn.setText("Creating Account...");
 
-                            db.collection("Users")
-                                    .document(userId)
-                                    .set(userMap)
-                                    .addOnSuccessListener(unused -> {
+        mAuth.createUserWithEmailAndPassword(userEmail, userPassword)
+                .addOnCompleteListener(task -> {
 
-                                        Toast.makeText(this,
-                                                "Registration Successful",
-                                                Toast.LENGTH_SHORT).show();
+                    if (task.isSuccessful()) {
 
-                                        startActivity(new Intent(RegisterActivity.this,
-                                                DashboardActivity.class));
-                                        finish();
-                                    })
-                                    .addOnFailureListener(e -> {
-                                        Toast.makeText(this,
-                                                "Firestore Error: " + e.getMessage(),
-                                                Toast.LENGTH_LONG).show();
-                                    });
-
-                        } else {
-                            Toast.makeText(this,
-                                    "Auth Error: " + task.getException().getMessage(),
-                                    Toast.LENGTH_LONG).show();
+                        FirebaseUser user = mAuth.getCurrentUser();
+                        if (user == null) {
+                            showError("User creation failed");
+                            return;
                         }
-                    });
-        });
+
+                        String userId = user.getUid();
+
+                        Map<String, Object> userMap = new HashMap<>();
+                        userMap.put("fullName", name);
+                        userMap.put("phone", phoneNumber);
+                        userMap.put("email", userEmail);
+
+                        db.collection("Users")
+                                .document(userId)
+                                .set(userMap)
+                                .addOnSuccessListener(unused -> {
+
+                                    Toast.makeText(this,
+                                            "Account Created Successfully 🎉",
+                                            Toast.LENGTH_SHORT).show();
+
+                                    startActivity(new Intent(RegisterActivity.this,
+                                            DashboardActivity.class));
+                                    finish();
+                                })
+                                .addOnFailureListener(e -> {
+                                    showError("Database Error: " + e.getMessage());
+                                });
+
+                    } else {
+                        showError("Auth Error: " + task.getException().getMessage());
+                    }
+                });
+    }
+
+    private void showError(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        registerBtn.setEnabled(true);
+        registerBtn.setText("Create Account");
     }
 }
