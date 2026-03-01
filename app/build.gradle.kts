@@ -44,8 +44,11 @@ dependencies {
     implementation("androidx.activity:activity:1.9.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
 
-    // ✅ Material 3 (LATEST STABLE — FIXES YOUR ERROR)
+    // ✅ Material Design
     implementation("com.google.android.material:material:1.12.0")
+
+    // ✅ Circle ImageView (STEP 1 ADDED)
+    implementation("de.hdodenhof:circleimageview:3.1.0")
 
     // 🔥 Firebase BOM
     implementation(platform("com.google.firebase:firebase-bom:32.8.1"))
