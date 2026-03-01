@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">SmartJal</string>
+    <string name="welcome_user">Welcome, %1$s 👋</string>
 </resources>

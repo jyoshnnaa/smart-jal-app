@@ -1,98 +1,198 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7FA">
+    android:background="#F4F6FA">
 
-    <LinearLayout
+    <!-- MAIN CONTENT AREA -->
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:paddingBottom="80dp">
 
-        <!-- Top Section -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="24dp">
+            android:orientation="vertical"
+            android:padding="20dp">
 
+            <!-- Welcome -->
             <TextView
                 android:id="@+id/txtWelcome"
-                android:text="Welcome 👋"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Welcome Back 👋"
                 android:textSize="22sp"
-                android:textStyle="bold"
-                android:textColor="#333333"
-                android:layout_weight="1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content" />
+                android:textColor="#222222"
+                android:fontFamily="@font/playfairdisplay_bold"
+                android:layout_marginBottom="16dp"/>
 
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:src="@android:drawable/sym_def_app_icon"/>
+            <!-- Header Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginBottom="20dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="6dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/bg_header"/>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CARD 1 -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Smart Jal"
+                        android:textSize="18sp"
+                        android:textColor="#222222"
+                        android:fontFamily="@font/playfairdisplay_bold"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Pure • Safe • Fast Delivery"
+                        android:textSize="13sp"
+                        android:textColor="#777777"
+                        android:layout_marginTop="4dp"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Need Water Today?"
+                        android:textSize="15sp"
+                        android:textColor="#444444"
+                        android:layout_marginTop="12dp"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnBookNow"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="16dp"
+                        android:text="Book Now"
+                        android:textAllCaps="false"
+                        app:cornerRadius="30dp"
+                        android:backgroundTint="#2D6CDF"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CARD 2 -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Choose Service"
+                        android:textSize="17sp"
+                        android:textColor="#222222"
+                        android:fontFamily="@font/playfairdisplay_bold"
+                        android:layout_marginBottom="16dp"/>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center"
+                        android:weightSum="2">
+
+                        <!-- Tanker -->
+                        <LinearLayout
+                            android:id="@+id/cardTanker"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <ImageView
+                                android:layout_width="80dp"
+                                android:layout_height="80dp"
+                                android:scaleType="fitCenter"
+                                android:src="@drawable/water_tanker"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Water Tanker"
+                                android:textSize="13sp"
+                                android:textColor="#444444"
+                                android:layout_marginTop="8dp"/>
+                        </LinearLayout>
+
+                        <!-- Water Can -->
+                        <LinearLayout
+                            android:id="@+id/cardCan"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <ImageView
+                                android:layout_width="80dp"
+                                android:layout_height="80dp"
+                                android:scaleType="fitCenter"
+                                android:src="@drawable/water_can"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Water Can"
+                                android:textSize="13sp"
+                                android:textColor="#444444"
+                                android:layout_marginTop="8dp"/>
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
 
-        <!-- Feature Cards -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+    </ScrollView>
 
-            <Button
-                android:id="@+id/btnBooking"
-                android:text="📦 Book Service"
-                android:layout_marginBottom="16dp"
-                android:backgroundTint="#0066FF"
-                android:textColor="#FFFFFF"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"/>
+    <!-- BOTTOM NAVIGATION (FIXED PROPERLY) -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="70dp"
+        android:layout_gravity="bottom"
+        android:background="@android:color/white"
+        app:itemIconSize="24dp"
+        app:itemTextColor="@color/selector_nav"
+        app:itemIconTint="@color/selector_nav"
+        app:menu="@menu/bottom_nav_menu"
+        app:labelVisibilityMode="labeled"/>
 
-            <Button
-                android:id="@+id/btnOrders"
-                android:text="📜 My Orders"
-                android:layout_marginBottom="16dp"
-                android:backgroundTint="#00C853"
-                android:textColor="#FFFFFF"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"/>
-
-            <Button
-                android:id="@+id/btnProfile"
-                android:text="👤 My Profile"
-                android:layout_marginBottom="16dp"
-                android:backgroundTint="#FF6D00"
-                android:textColor="#FFFFFF"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"/>
-
-            <Button
-                android:id="@+id/btnDeposit"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Deposit Status"
-                android:layout_marginTop="10dp"/>
-
-            <Button
-                android:id="@+id/btnSubscription"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Subscription"
-                android:backgroundTint="#9C27B0"
-                android:textColor="@android:color/white"/>
-
-
-            <Button
-                android:id="@+id/btnLogout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Logout"
-                android:layout_marginTop="16dp"/>
-
-
-
-        </LinearLayout>
-
-    </LinearLayout>
-</ScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
