@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -20,10 +19,6 @@ public class OrdersActivity extends AppCompatActivity {
     private RecyclerView ordersRecycler;
     private OrdersAdapter adapter;
     private List<OrderModel> orderList;
-    private FirebaseFirestore db;
-    private FirebaseAuth auth;
-
-    // UI Elements for a clean experience
     private ProgressBar loader;
     private TextView tvEmpty;
 
@@ -32,70 +27,40 @@ public class OrdersActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_orders);
 
-        // 1. Initialize UI
         ordersRecycler = findViewById(R.id.ordersRecycler);
         loader = findViewById(R.id.loader);
         tvEmpty = findViewById(R.id.tvEmpty);
 
         ordersRecycler.setLayoutManager(new LinearLayoutManager(this));
-
         orderList = new ArrayList<>();
         adapter = new OrdersAdapter(orderList);
         ordersRecycler.setAdapter(adapter);
 
-        db = FirebaseFirestore.getInstance();
-        auth = FirebaseAuth.getInstance();
-
-        // 2. Security Check
-        if (auth.getCurrentUser() == null) {
-            Toast.makeText(this, "Please login to view orders", Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
-
-        // 3. Start fetching data
-        fetchOrdersRealtime();
+        fetchOrders();
     }
 
-    private void fetchOrdersRealtime() {
-        // Show the spinner while loading
+    private void fetchOrders() {
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) return;
+
         loader.setVisibility(View.VISIBLE);
 
-        String userId = auth.getCurrentUser().getUid();
-
-        // This listener "watches" the database.
-        // If a status changes to "Delivered", the app updates instantly!
-        db.collection("Bookings")
-                .whereEqualTo("userId", userId)
+        FirebaseFirestore.getInstance().collection("Bookings")
+                .whereEqualTo("userId", uid)
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .addSnapshotListener((value, error) -> {
-
-                    // Hide spinner as soon as data arrives
                     loader.setVisibility(View.GONE);
-
-                    if (error != null) {
-                        Toast.makeText(this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    orderList.clear();
                     if (value != null) {
+                        orderList.clear();
                         for (DocumentSnapshot doc : value.getDocuments()) {
-                            OrderModel order = doc.toObject(OrderModel.class);
-                            if (order != null) {
-                                order.setDocumentId(doc.getId());
-                                orderList.add(order);
+                            OrderModel model = doc.toObject(OrderModel.class);
+                            if (model != null) {
+                                model.setDocumentId(doc.getId());
+                                orderList.add(model);
                             }
                         }
-                    }
-
-                    adapter.notifyDataSetChanged();
-
-                    // Show "No Orders" text if list is empty
-                    if (orderList.isEmpty()) {
-                        tvEmpty.setVisibility(View.VISIBLE);
-                    } else {
-                        tvEmpty.setVisibility(View.GONE);
+                        adapter.notifyDataSetChanged();
+                        tvEmpty.setVisibility(orderList.isEmpty() ? View.VISIBLE : View.GONE);
                     }
                 });
     }

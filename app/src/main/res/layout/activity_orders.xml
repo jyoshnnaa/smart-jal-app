@@ -8,26 +8,25 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingTop="20dp">
+        android:paddingTop="40dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="My History 📦"
+            android:text="Order History"
             android:textColor="#FFFFFF"
-            android:textSize="28sp"
+            android:textSize="36sp"
             android:fontFamily="serif"
             android:textStyle="bold"
-            android:layout_marginLeft="20dp"
-            android:layout_marginBottom="10dp"/>
+            android:layout_marginStart="24dp"
+            android:layout_marginBottom="24dp"/>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/ordersRecycler"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="20dp"/>
-
+            android:paddingBottom="30dp"/>
     </LinearLayout>
 
     <ProgressBar
@@ -42,8 +41,8 @@
         android:id="@+id/tvEmpty"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="No orders placed yet!"
-        android:textColor="#B0BEC5"
+        android:text="No orders found"
+        android:textColor="#99FFFFFF"
         android:fontFamily="serif"
         android:layout_centerInParent="true"
         android:visibility="gone"/>
