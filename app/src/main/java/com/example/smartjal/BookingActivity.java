@@ -1,124 +1,103 @@
 package com.example.smartjal;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.appcompat.app.AppCompatActivity;
-
+import com.google.android.material.card.MaterialCardView;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
-
 import java.util.HashMap;
 import java.util.Map;
 
 public class BookingActivity extends AppCompatActivity {
 
-    Spinner waterType;
-    EditText quantity, address;
-    Button bookBtn;
-
-    FirebaseAuth mAuth;
-    FirebaseFirestore db;
+    private int quantity = 1;
+    private String selectedService = "Water Can";
+    private MaterialCardView cardCan, cardTanker;
+    private TextView tvQuantity;
+    private EditText etDoor, etStreet, etArea, etMobile;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_booking);
 
-        waterType = findViewById(R.id.waterType);
-        quantity = findViewById(R.id.quantity);
-        address = findViewById(R.id.address); // NEW
-        bookBtn = findViewById(R.id.bookBtn);
+        // Bind Views
+        cardCan = findViewById(R.id.cardCan);
+        cardTanker = findViewById(R.id.cardTanker);
+        tvQuantity = findViewById(R.id.tvQuantity);
+        etDoor = findViewById(R.id.etDoorNo);
+        etStreet = findViewById(R.id.etStreet);
+        etArea = findViewById(R.id.etArea);
+        etMobile = findViewById(R.id.etMobile);
 
-        mAuth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
+        // Service Selection
+        cardCan.setOnClickListener(v -> updateUI("Water Can"));
+        cardTanker.setOnClickListener(v -> updateUI("Water Tanker"));
 
-        String[] types = {"Water Can", "Water Tanker"};
+        // Counter Logic
+        findViewById(R.id.btnPlus).setOnClickListener(v -> {
+            quantity++;
+            tvQuantity.setText(String.valueOf(quantity));
+        });
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_dropdown_item,
-                types
-        );
-
-        waterType.setAdapter(adapter);
-
-        waterType.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(android.widget.AdapterView<?> parent,
-                                       android.view.View view,
-                                       int position,
-                                       long id) {
-
-                String selected = parent.getItemAtPosition(position).toString();
-
-                if (selected.equals("Water Tanker")) {
-                    quantity.setHint("Enter Number of Tankers");
-                } else {
-                    quantity.setHint("Enter Number of Cans");
-                }
-            }
-
-            @Override
-            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+        findViewById(R.id.btnMinus).setOnClickListener(v -> {
+            if (quantity > 1) {
+                quantity--;
+                tvQuantity.setText(String.valueOf(quantity));
             }
         });
 
-        // 🔥 Book Now Button Logic
-        bookBtn.setOnClickListener(v -> {
+        findViewById(R.id.btnConfirmOrder).setOnClickListener(v -> processBooking());
+    }
 
-            String type = waterType.getSelectedItem().toString();
-            String qty = quantity.getText().toString().trim();
-            String userAddress = address.getText().toString().trim();
+    private void updateUI(String service) {
+        selectedService = service;
+        if (service.equals("Water Can")) {
+            cardCan.setStrokeWidth(8);
+            cardCan.setCardBackgroundColor(Color.parseColor("#E6001A33"));
+            cardTanker.setStrokeWidth(0);
+            cardTanker.setCardBackgroundColor(Color.parseColor("#99001A33"));
+        } else {
+            cardTanker.setStrokeWidth(8);
+            cardTanker.setCardBackgroundColor(Color.parseColor("#E6001A33"));
+            cardCan.setStrokeWidth(0);
+            cardCan.setCardBackgroundColor(Color.parseColor("#99001A33"));
+        }
+    }
 
-            if (qty.isEmpty() || userAddress.isEmpty()) {
-                Toast.makeText(this, "Fill all fields", Toast.LENGTH_SHORT).show();
-                return;
-            }
+    private void processBooking() {
+        String phone = etMobile.getText().toString().trim();
 
-            FirebaseUser user = mAuth.getCurrentUser();
+        // Validation Logic
+        if (etDoor.getText().toString().isEmpty() || etStreet.getText().toString().isEmpty() || etArea.getText().toString().isEmpty()) {
+            Toast.makeText(this, "Please fill all address fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-            if (user == null) {
-                Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show();
-                return;
-            }
+        if (phone.length() != 10 || !phone.matches("^[6-9][0-9]{9}$")) {
+            etMobile.setError("Invalid 10-digit mobile number");
+            return;
+        }
 
-            String userId = user.getUid();
+        // Firebase Data Preparation
+        Map<String, Object> order = new HashMap<>();
+        order.put("service", selectedService);
+        order.put("quantity", quantity);
+        order.put("mobile", phone);
+        order.put("address", etDoor.getText().toString() + ", " + etStreet.getText().toString() + ", " + etArea.getText().toString());
+        order.put("status", "Confirmed");
+        order.put("timestamp", System.currentTimeMillis());
 
-            // Create booking data
-            Map<String, Object> booking = new HashMap<>();
-            booking.put("userId", userId);
-            booking.put("type", type);
-            booking.put("quantity", qty);
-            booking.put("address", userAddress); // NEW
-            booking.put("status", "Pending");
-            booking.put("timestamp", System.currentTimeMillis());
-
-            // Save to Firestore
-            db.collection("Bookings")
-                    .add(booking)
-                    .addOnSuccessListener(documentReference -> {
-
-                        Toast.makeText(this,
-                                "Booking Successful!",
-                                Toast.LENGTH_SHORT).show();
-
-                        startActivity(new Intent(BookingActivity.this,
-                                OrdersActivity.class));
-                        finish();
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(this,
-                                "Error: " + e.getMessage(),
-                                Toast.LENGTH_LONG).show();
-                    });
-
-        });
+        FirebaseFirestore.getInstance().collection("Bookings").add(order)
+                .addOnSuccessListener(documentReference -> {
+                    startActivity(new Intent(this, OrderSuccessActivity.class));
+                    finish();
+                });
     }
 }

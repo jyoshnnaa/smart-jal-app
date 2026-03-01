@@ -1,18 +1,16 @@
 package com.example.smartjal;
 
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.google.firebase.firestore.FirebaseFirestore;
-
 import java.util.List;
 
 public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewHolder> {
@@ -26,87 +24,64 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
     @NonNull
     @Override
     public OrderViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_order, parent, false);
-
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_order, parent, false);
         return new OrderViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull OrderViewHolder holder, int position) {
-
         OrderModel order = orderList.get(position);
 
-        holder.type.setText("Type: " + order.getType());
+        holder.type.setText(order.getServiceType());
         holder.quantity.setText("Quantity: " + order.getQuantity());
-        holder.status.setText(order.getStatus());
+        holder.status.setText(order.getStatus().toUpperCase());
 
-        // 🔥 Badge background color logic
-        if ("Cancelled".equals(order.getStatus())) {
-
-            holder.status.setBackgroundColor(Color.RED);
-            holder.status.setTextColor(Color.WHITE);
+        // Dynamic Styling based on Status
+        int statusColor;
+        if ("Cancelled".equalsIgnoreCase(order.getStatus())) {
+            statusColor = Color.parseColor("#FF5252"); // Red
             holder.btnCancel.setVisibility(View.GONE);
-
-        }
-        else if ("Delivered".equals(order.getStatus())) {
-
-            holder.status.setBackgroundColor(Color.GREEN);
-            holder.status.setTextColor(Color.WHITE);
+        } else if ("Delivered".equalsIgnoreCase(order.getStatus())) {
+            statusColor = Color.parseColor("#4CAF50"); // Green
             holder.btnCancel.setVisibility(View.GONE);
-
-        }
-        else { // Pending
-
-            holder.status.setBackgroundColor(Color.parseColor("#2196F3"));
-            holder.status.setTextColor(Color.WHITE);
+        } else {
+            statusColor = Color.parseColor("#2196F3"); // Blue (Pending)
             holder.btnCancel.setVisibility(View.VISIBLE);
         }
 
-        // 🔥 Cancel button click logic
-        holder.btnCancel.setOnClickListener(v -> {
+        // Apply colors to the indicator and badge
+        holder.statusIndicator.setBackgroundColor(statusColor);
+        GradientDrawable badge = new GradientDrawable();
+        badge.setColor(statusColor);
+        badge.setCornerRadius(20f);
+        holder.status.setBackground(badge);
 
-            FirebaseFirestore.getInstance()
-                    .collection("Bookings")
+        holder.btnCancel.setOnClickListener(v -> {
+            FirebaseFirestore.getInstance().collection("Bookings")
                     .document(order.getDocumentId())
                     .update("status", "Cancelled")
-                    .addOnSuccessListener(unused -> {
-
+                    .addOnSuccessListener(aVoid -> {
                         order.setStatus("Cancelled");
                         notifyItemChanged(position);
-
-                        Toast.makeText(
-                                holder.itemView.getContext(),
-                                "Order Cancelled",
-                                Toast.LENGTH_SHORT
-                        ).show();
-                    })
-                    .addOnFailureListener(e ->
-                            Toast.makeText(
-                                    holder.itemView.getContext(),
-                                    "Failed to Cancel",
-                                    Toast.LENGTH_SHORT
-                            ).show());
+                        Toast.makeText(holder.itemView.getContext(), "Order Cancelled", Toast.LENGTH_SHORT).show();
+                    });
         });
     }
 
     @Override
-    public int getItemCount() {
-        return orderList.size();
-    }
+    public int getItemCount() { return orderList.size(); }
 
     static class OrderViewHolder extends RecyclerView.ViewHolder {
-
         TextView type, quantity, status;
+        View statusIndicator;
         Button btnCancel;
 
         public OrderViewHolder(@NonNull View itemView) {
             super(itemView);
-
             type = itemView.findViewById(R.id.tvType);
             quantity = itemView.findViewById(R.id.tvQuantity);
             status = itemView.findViewById(R.id.tvStatus);
+            statusIndicator = itemView.findViewById(R.id.statusIndicator);
             btnCancel = itemView.findViewById(R.id.btnCancel);
         }
     }

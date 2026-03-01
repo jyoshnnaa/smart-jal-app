@@ -1,65 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="10dp"
-    card_view:cardCornerRadius="16dp"
-    card_view:cardElevation="8dp"
-    card_view:cardUseCompatPadding="true">
+    android:layout_margin="12dp"
+    app:cardCornerRadius="16dp"
+    app:cardBackgroundColor="#E6001A33"
+    app:strokeColor="#33FFFFFF"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="18dp">
+        android:orientation="horizontal"
+        android:padding="16dp">
 
-        <!-- Water Type -->
-        <TextView
-            android:id="@+id/tvType"
-            android:layout_width="wrap_content"
+        <View
+            android:id="@+id/statusIndicator"
+            android:layout_width="5dp"
+            android:layout_height="match_parent"
+            android:background="#2196F3"
+            android:layout_marginRight="15dp"/>
+
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textStyle="bold"
-            android:textSize="20sp"
-            android:textColor="#222222"/>
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <!-- Quantity -->
-        <TextView
-            android:id="@+id/tvQuantity"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textSize="15sp"
-            android:textColor="#666666"/>
+            <TextView
+                android:id="@+id/tvType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:fontFamily="serif"
+                android:textStyle="bold" />
 
-        <!-- Status Badge -->
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:paddingLeft="14dp"
-            android:paddingRight="14dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:textColor="@android:color/white"
-            android:background="@drawable/status_background"/>
+            <TextView
+                android:id="@+id/tvQuantity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#B0BEC5"
+                android:fontFamily="serif"
+                android:textSize="16sp" />
 
-        <!-- Cancel Button -->
-        <Button
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="5dp"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:fontFamily="serif"
+                android:textSize="12sp"/>
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCancel"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Cancel Order"
-            android:textAllCaps="false"
-            android:textColor="@android:color/white"
-            android:layout_marginTop="14dp"
-            android:layout_gravity="end"
-            android:backgroundTint="@android:color/holo_red_dark"/>
+            android:text="CANCEL"
+            android:textColor="#FF5252"
+            android:fontFamily="serif"
+            android:textStyle="bold"
+            android:layout_gravity="center_vertical"/>
 
     </LinearLayout>
-
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

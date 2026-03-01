@@ -1,59 +1,27 @@
 package com.example.smartjal;
 
 public class OrderModel {
-
-    private String documentId;   // 🔥 Needed for Cancel
-    private String address;
-    private String type;
-    private String status;
+    private String documentId;
+    private String serviceType; // Matches BookingActivity
     private String quantity;
+    private String status;
+    private String address;
+    private long timestamp;
 
-    public OrderModel() {
-        // Required empty constructor for Firestore
-    }
+    public OrderModel() {} // Required for Firestore
 
-    // 🔥 Document ID (for Firestore update)
-    public String getDocumentId() {
-        return documentId;
-    }
+    public String getDocumentId() { return documentId; }
+    public void setDocumentId(String documentId) { this.documentId = documentId; }
 
-    public void setDocumentId(String documentId) {
-        this.documentId = documentId;
-    }
+    public String getServiceType() { return serviceType; }
+    public void setServiceType(String serviceType) { this.serviceType = serviceType; }
 
-    // Address
-    public String getAddress() {
-        return address;
-    }
+    public String getQuantity() { return String.valueOf(quantity); }
+    public void setQuantity(Object quantity) { this.quantity = String.valueOf(quantity); }
 
-    public void setAddress(String address) {
-        this.address = address;
-    }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 
-    // Type
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
-    }
-
-    // Status
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {   // 🔥 Needed to update UI
-        this.status = status;
-    }
-
-    // Quantity
-    public String getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(String quantity) {
-        this.quantity = quantity;
-    }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
 }
