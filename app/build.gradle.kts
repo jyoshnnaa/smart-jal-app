@@ -1,16 +1,16 @@
 plugins {
     id("com.android.application")
-    id("com.google.gms.google-services")
+    id("com.google.gms.google-services")   // ✅ REQUIRED
 }
 
 android {
     namespace = "com.example.smartjal"
-    compileSdk = 36
+    compileSdk = 34   // ⚠️ safer than 36
 
     defaultConfig {
         applicationId = "com.example.smartjal"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 34
         versionCode = 1
         versionName = "1.0"
 
@@ -47,13 +47,16 @@ dependencies {
     // ✅ Material Design
     implementation("com.google.android.material:material:1.12.0")
 
-    // ✅ Circle ImageView (STEP 1 ADDED)
+    // ✅ Circle ImageView
     implementation("de.hdodenhof:circleimageview:3.1.0")
 
-    // 🔥 Firebase BOM
+    // 🔥 Firebase BOM (IMPORTANT)
     implementation(platform("com.google.firebase:firebase-bom:32.8.1"))
 
-    // Firebase
+    // ✅ Firebase Realtime Database (YOU WERE MISSING THIS)
+    implementation("com.google.firebase:firebase-database")
+
+    // ✅ Optional (you already added)
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
 

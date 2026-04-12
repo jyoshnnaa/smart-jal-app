@@ -34,7 +34,9 @@
         <activity android:name=".ProfileActivity" android:exported="false" />
         <activity android:name=".DepositActivity" android:exported="false" />
         <activity android:name=".SubscriptionActivity" android:exported="false" />
-        <activity android:name=".OrderSuccessActivity" />
+        <activity android:name=".OrderSuccessActivity" android:exported="false" />
+        <activity android:name=".PaymentActivity" android:exported="false" />
+        <activity android:name=".VendorActivity" android:exported="false" />
 
     </application>
 

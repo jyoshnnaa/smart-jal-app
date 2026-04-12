@@ -2,6 +2,7 @@ package com.example.smartjal;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,7 +16,7 @@ public class LoginActivity extends AppCompatActivity {
 
     EditText email, password;
     MaterialButton loginBtn;
-    TextView createAccount;
+    TextView registerText;
 
     FirebaseAuth mAuth;
 
@@ -24,37 +25,66 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        mAuth = FirebaseAuth.getInstance();
-
         email = findViewById(R.id.etEmail);
         password = findViewById(R.id.etPassword);
         loginBtn = findViewById(R.id.btnLogin);
-        createAccount = findViewById(R.id.tvCreateAccount);
+        registerText = findViewById(R.id.tvRegister);
 
-        loginBtn.setOnClickListener(v -> {
+        mAuth = FirebaseAuth.getInstance();
 
-            String userEmail = email.getText().toString().trim();
-            String userPass = password.getText().toString().trim();
-
-            if (userEmail.isEmpty() || userPass.isEmpty()) {
-                Toast.makeText(this, "Please enter all fields", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            mAuth.signInWithEmailAndPassword(userEmail, userPass)
-                    .addOnCompleteListener(task -> {
-                        if (task.isSuccessful()) {
-                            Toast.makeText(this, "Login Successful", Toast.LENGTH_SHORT).show();
-                            startActivity(new Intent(this, DashboardActivity.class));
-                            finish();
-                        } else {
-                            Toast.makeText(this, "Login Failed", Toast.LENGTH_SHORT).show();
-                        }
-                    });
-        });
-
-        createAccount.setOnClickListener(v ->
-                startActivity(new Intent(this, RegisterActivity.class))
+        // Go to Register
+        registerText.setOnClickListener(v ->
+                startActivity(new Intent(LoginActivity.this, RegisterActivity.class))
         );
+
+        // Login click
+        loginBtn.setOnClickListener(v -> loginUser());
+    }
+
+    private void loginUser() {
+
+        String userEmail = email.getText().toString().trim();
+        String userPassword = password.getText().toString().trim();
+
+        // Validation
+        if (userEmail.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
+            email.setError("Enter valid email");
+            email.requestFocus();
+            return;
+        }
+
+        if (userPassword.isEmpty() || userPassword.length() < 6) {
+            password.setError("Enter valid password");
+            password.requestFocus();
+            return;
+        }
+
+        // Loading state
+        loginBtn.setEnabled(false);
+        loginBtn.setText("Logging in...");
+
+        mAuth.signInWithEmailAndPassword(userEmail, userPassword)
+                .addOnCompleteListener(task -> {
+
+                    if (task.isSuccessful()) {
+
+                        Toast.makeText(this,
+                                "Login Successful ✅",
+                                Toast.LENGTH_SHORT).show();
+
+                        startActivity(new Intent(LoginActivity.this,
+                                DashboardActivity.class));
+                        finish();
+
+                    } else {
+
+                        Toast.makeText(this,
+                                "Login Failed: " + task.getException().getMessage(),
+                                Toast.LENGTH_LONG).show();
+
+                        loginBtn.setEnabled(true);
+                        loginBtn.setText("Login");
+                    }
+                });
     }
 }
