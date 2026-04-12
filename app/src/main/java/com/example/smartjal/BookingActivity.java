@@ -10,115 +10,68 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.FirebaseFirestore;
-
-import java.util.HashMap;
-import java.util.Map;
-
 public class BookingActivity extends AppCompatActivity {
 
-    Spinner waterType;
-    EditText quantity, address;
-    Button bookBtn;
-
-    FirebaseAuth mAuth;
-    FirebaseFirestore db;
+    Spinner serviceSpinner;
+    EditText etQuantity, etAddress;
+    Button btnPlaceOrder;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_booking);
 
-        waterType = findViewById(R.id.waterType);
-        quantity = findViewById(R.id.quantity);
-        address = findViewById(R.id.address); // NEW
-        bookBtn = findViewById(R.id.bookBtn);
+        // Connect UI
+        serviceSpinner = findViewById(R.id.spinnerService);
+        etQuantity = findViewById(R.id.etQuantity);
+        etAddress = findViewById(R.id.etAddress);
+        btnPlaceOrder = findViewById(R.id.btnPlaceOrder);
 
-        mAuth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
-
-        String[] types = {"Water Can", "Water Tanker"};
+        // Spinner Data
+        String[] services = {"Water Tanker", "Water Can"};
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_spinner_dropdown_item,
-                types
+                services
         );
 
-        waterType.setAdapter(adapter);
+        serviceSpinner.setAdapter(adapter);
 
-        waterType.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(android.widget.AdapterView<?> parent,
-                                       android.view.View view,
-                                       int position,
-                                       long id) {
+        // Get selection from dashboard
+        String selected = getIntent().getStringExtra("serviceType");
 
-                String selected = parent.getItemAtPosition(position).toString();
-
-                if (selected.equals("Water Tanker")) {
-                    quantity.setHint("Enter Number of Tankers");
-                } else {
-                    quantity.setHint("Enter Number of Cans");
-                }
+        if (selected != null) {
+            if (selected.equals("tanker")) {
+                serviceSpinner.setSelection(0);
+            } else if (selected.equals("can")) {
+                serviceSpinner.setSelection(1);
             }
+        }
 
-            @Override
-            public void onNothingSelected(android.widget.AdapterView<?> parent) {
-            }
-        });
+        // 🔥 Button click → OPEN PAYMENT SCREEN
+        btnPlaceOrder.setOnClickListener(v -> {
 
-        // 🔥 Book Now Button Logic
-        bookBtn.setOnClickListener(v -> {
+            String service = serviceSpinner.getSelectedItem().toString();
+            String quantity = etQuantity.getText().toString().trim();
+            String address = etAddress.getText().toString().trim();
 
-            String type = waterType.getSelectedItem().toString();
-            String qty = quantity.getText().toString().trim();
-            String userAddress = address.getText().toString().trim();
-
-            if (qty.isEmpty() || userAddress.isEmpty()) {
+            if (quantity.isEmpty() || address.isEmpty()) {
                 Toast.makeText(this, "Fill all fields", Toast.LENGTH_SHORT).show();
-                return;
+            } else {
+
+                Toast.makeText(this, "Opening Payment...", Toast.LENGTH_SHORT).show();
+
+                // 👉 Open Payment Screen
+                Intent intent = new Intent(BookingActivity.this, PaymentActivity.class);
+
+                // 👉 Pass data
+                intent.putExtra("service", service);
+                intent.putExtra("quantity", quantity);
+                intent.putExtra("address", address);
+
+                startActivity(intent);
             }
-
-            FirebaseUser user = mAuth.getCurrentUser();
-
-            if (user == null) {
-                Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            String userId = user.getUid();
-
-            // Create booking data
-            Map<String, Object> booking = new HashMap<>();
-            booking.put("userId", userId);
-            booking.put("type", type);
-            booking.put("quantity", qty);
-            booking.put("address", userAddress); // NEW
-            booking.put("status", "Pending");
-            booking.put("timestamp", System.currentTimeMillis());
-
-            // Save to Firestore
-            db.collection("Bookings")
-                    .add(booking)
-                    .addOnSuccessListener(documentReference -> {
-
-                        Toast.makeText(this,
-                                "Booking Successful!",
-                                Toast.LENGTH_SHORT).show();
-
-                        startActivity(new Intent(BookingActivity.this,
-                                OrdersActivity.class));
-                        finish();
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(this,
-                                "Error: " + e.getMessage(),
-                                Toast.LENGTH_LONG).show();
-                    });
-
         });
     }
 }

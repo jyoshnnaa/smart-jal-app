@@ -8,34 +8,36 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class OrdersActivity extends AppCompatActivity {
 
-    private RecyclerView ordersRecycler;
-    private OrdersAdapter adapter;
-    private List<OrderModel> orderList;
+    RecyclerView ordersRecycler;
+    OrderAdapter adapter;
 
-    private FirebaseFirestore db;
-    private FirebaseAuth auth;
+    ArrayList<Order> orderList;
+
+    FirebaseFirestore db;
+    FirebaseAuth auth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_orders);
 
+        // ✅ UI
         ordersRecycler = findViewById(R.id.ordersRecycler);
         ordersRecycler.setLayoutManager(new LinearLayoutManager(this));
 
+        // ✅ List
         orderList = new ArrayList<>();
-        adapter = new OrdersAdapter(orderList);
+        adapter = new OrderAdapter(orderList);
         ordersRecycler.setAdapter(adapter);
 
+        // ✅ Firebase
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
 
@@ -46,35 +48,21 @@ public class OrdersActivity extends AppCompatActivity {
 
         String userId = auth.getCurrentUser().getUid();
 
+        // 🔥 Fetch Orders
         db.collection("Bookings")
                 .whereEqualTo("userId", userId)
-                .orderBy("timestamp", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
 
+                    List<Order> list = queryDocumentSnapshots.toObjects(Order.class);
+
+                    // 🔥 FIX: convert List → ArrayList
                     orderList.clear();
-
-                    for (DocumentSnapshot doc : queryDocumentSnapshots.getDocuments()) {
-
-                        OrderModel order = doc.toObject(OrderModel.class);
-
-                        if (order != null) {
-
-                            // 🔥 STEP 4 ADDED HERE
-                            order.setDocumentId(doc.getId());
-
-                            orderList.add(order);
-                        }
-                    }
+                    orderList.addAll(list);
 
                     adapter.notifyDataSetChanged();
-
-                    if (orderList.isEmpty()) {
-                        Toast.makeText(this, "No Orders Found", Toast.LENGTH_SHORT).show();
-                    }
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Failed to load orders", Toast.LENGTH_SHORT).show()
-                );
+                        Toast.makeText(this, "Error loading orders", Toast.LENGTH_SHORT).show());
     }
 }

@@ -2,43 +2,51 @@ package com.example.smartjal;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.LinearLayout;
+import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.button.MaterialButton;
 
 public class DashboardActivity extends AppCompatActivity {
 
-    private MaterialButton btnBookNow;
-    private LinearLayout cardTanker, cardCan;
-    private BottomNavigationView bottomNav;
+    CardView cardTanker, cardCan;
+    Button btnBookNow, btnVendor;
+    BottomNavigationView bottomNav;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
-        // Connect Views
-        btnBookNow = findViewById(R.id.btnBookNow);
         cardTanker = findViewById(R.id.cardTanker);
         cardCan = findViewById(R.id.cardCan);
+        btnBookNow = findViewById(R.id.btnBookNow);
+        btnVendor = findViewById(R.id.btnVendor);
         bottomNav = findViewById(R.id.bottomNav);
 
-        // Book Now
+        bottomNav.setSelectedItemId(R.id.nav_home);
+
         btnBookNow.setOnClickListener(v ->
                 startActivity(new Intent(this, BookingActivity.class)));
 
-        // Tanker Click
-        cardTanker.setOnClickListener(v ->
-                startActivity(new Intent(this, BookingActivity.class)));
+        // 🔥 Vendor open
+        btnVendor.setOnClickListener(v ->
+                startActivity(new Intent(this, VendorActivity.class)));
 
-        // Water Can Click
-        cardCan.setOnClickListener(v ->
-                startActivity(new Intent(this, BookingActivity.class)));
+        cardTanker.setOnClickListener(v -> {
+            Intent i = new Intent(this, BookingActivity.class);
+            i.putExtra("serviceType", "tanker");
+            startActivity(i);
+        });
 
-        // Bottom Navigation
+        cardCan.setOnClickListener(v -> {
+            Intent i = new Intent(this, BookingActivity.class);
+            i.putExtra("serviceType", "can");
+            startActivity(i);
+        });
+
         bottomNav.setOnItemSelectedListener(item -> {
 
             int id = item.getItemId();

@@ -3,7 +3,6 @@ package com.example.smartjal;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
-import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -12,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -32,6 +32,7 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
+        // Initialize views
         fullName = findViewById(R.id.etFullName);
         phone = findViewById(R.id.etPhone);
         email = findViewById(R.id.etEmail);
@@ -39,14 +40,16 @@ public class RegisterActivity extends AppCompatActivity {
         registerBtn = findViewById(R.id.btnRegister);
         loginText = findViewById(R.id.tvLogin);
 
+        // Firebase
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        // Go to Login
+        // Navigate to Login
         loginText.setOnClickListener(v ->
                 startActivity(new Intent(RegisterActivity.this, LoginActivity.class))
         );
 
+        // Register button click
         registerBtn.setOnClickListener(v -> registerUser());
     }
 
@@ -57,7 +60,7 @@ public class RegisterActivity extends AppCompatActivity {
         String userEmail = email.getText().toString().trim();
         String userPassword = password.getText().toString().trim();
 
-        // 🔹 STEP 5 - PROFESSIONAL VALIDATION
+        // 🔹 Validation
 
         if (name.isEmpty()) {
             fullName.setError("Full name required");
@@ -65,8 +68,8 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        if (phoneNumber.isEmpty() || phoneNumber.length() < 10) {
-            phone.setError("Enter valid phone number");
+        if (phoneNumber.isEmpty() || phoneNumber.length() != 10) {
+            phone.setError("Enter valid 10-digit phone number");
             phone.requestFocus();
             return;
         }
@@ -83,23 +86,26 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // 🔹 Disable button & show loading state
+        // 🔹 Loading state
         registerBtn.setEnabled(false);
         registerBtn.setText("Creating Account...");
 
+        // 🔹 Firebase Auth
         mAuth.createUserWithEmailAndPassword(userEmail, userPassword)
                 .addOnCompleteListener(task -> {
 
                     if (task.isSuccessful()) {
 
-                        FirebaseUser user = mAuth.getCurrentUser();
-                        if (user == null) {
+                        FirebaseUser firebaseUser = mAuth.getCurrentUser();
+
+                        if (firebaseUser == null) {
                             showError("User creation failed");
                             return;
                         }
 
-                        String userId = user.getUid();
+                        String userId = firebaseUser.getUid();
 
+                        // 🔹 Save user to Firestore
                         Map<String, Object> userMap = new HashMap<>();
                         userMap.put("fullName", name);
                         userMap.put("phone", phoneNumber);
@@ -110,10 +116,11 @@ public class RegisterActivity extends AppCompatActivity {
                                 .set(userMap)
                                 .addOnSuccessListener(unused -> {
 
-                                    Toast.makeText(this,
+                                    Toast.makeText(RegisterActivity.this,
                                             "Account Created Successfully 🎉",
                                             Toast.LENGTH_SHORT).show();
 
+                                    // Go to Dashboard
                                     startActivity(new Intent(RegisterActivity.this,
                                             DashboardActivity.class));
                                     finish();
@@ -123,13 +130,28 @@ public class RegisterActivity extends AppCompatActivity {
                                 });
 
                     } else {
-                        showError("Auth Error: " + task.getException().getMessage());
+
+                        Exception exception = task.getException();
+
+                        // 🔴 Handle duplicate email
+                        if (exception instanceof FirebaseAuthUserCollisionException) {
+
+                            Toast.makeText(RegisterActivity.this,
+                                    "Email already registered. Please login.",
+                                    Toast.LENGTH_LONG).show();
+
+                            startActivity(new Intent(RegisterActivity.this,
+                                    LoginActivity.class));
+
+                        } else {
+                            showError("Auth Error: " + exception.getMessage());
+                        }
                     }
                 });
     }
 
     private void showError(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        Toast.makeText(RegisterActivity.this, message, Toast.LENGTH_LONG).show();
         registerBtn.setEnabled(true);
         registerBtn.setText("Create Account");
     }

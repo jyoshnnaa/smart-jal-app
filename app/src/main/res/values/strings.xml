@@ -1,4 +1,10 @@
 <resources>
+
     <string name="app_name">SmartJal</string>
-    <string name="welcome_user">Welcome, %1$s 👋</string>
+
+    <string name="book_water">Book Water 💧</string>
+    <string name="enter_quantity">Enter Quantity</string>
+    <string name="enter_address">Enter Address</string>
+    <string name="place_order">Place Order</string>
+
 </resources>

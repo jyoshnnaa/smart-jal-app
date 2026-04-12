@@ -1,0 +1,76 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="#F5F7FA">
+
+    <!-- Title -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Payment"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- Order Summary -->
+    <TextView
+        android:id="@+id/txtSummary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Order Summary"
+        android:background="#EEEEEE"
+        android:padding="12dp"
+        android:layout_marginBottom="10dp"/>
+
+    <!-- Amount -->
+    <TextView
+        android:id="@+id/txtAmount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Total: ₹0"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- COD -->
+    <Button
+        android:id="@+id/btnCOD"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:text="Cash on Delivery"
+        android:backgroundTint="#4CAF50"
+        android:textColor="#FFFFFF"/>
+
+    <!-- Google Pay -->
+    <Button
+        android:id="@+id/btnGpay"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:text="Pay with Google Pay"
+        android:layout_marginTop="10dp"
+        android:backgroundTint="#4285F4"
+        android:textColor="#FFFFFF"/>
+
+    <!-- PhonePe -->
+    <Button
+        android:id="@+id/btnPhonePe"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:text="Pay with PhonePe"
+        android:layout_marginTop="10dp"
+        android:backgroundTint="#5F259F"
+        android:textColor="#FFFFFF"/>
+
+    <!-- Paytm -->
+    <Button
+        android:id="@+id/btnPaytm"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:text="Pay with Paytm"
+        android:layout_marginTop="10dp"
+        android:backgroundTint="#00BAF2"
+        android:textColor="#FFFFFF"/>
+
+</LinearLayout>
