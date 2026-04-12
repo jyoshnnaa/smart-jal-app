@@ -1,59 +1,47 @@
 package com.example.smartjal;
 
+import com.google.firebase.firestore.Exclude;
+
 public class OrderModel {
-
-    private String documentId;   // 🔥 Needed for Cancel
-    private String address;
-    private String type;
-    private String status;
+    private String serviceType;
     private String quantity;
+    private String status;
+    private String address;
+    private String userId;
+    private Object timestamp; // Using Object to handle Firebase ServerTimestamp
 
-    public OrderModel() {
-        // Required empty constructor for Firestore
-    }
+    @Exclude
+    private String documentId; // Excluded from Firebase but used for the Cancel button logic
 
-    // 🔥 Document ID (for Firestore update)
-    public String getDocumentId() {
-        return documentId;
-    }
+    // Empty constructor required for Firebase
+    public OrderModel() {}
 
-    public void setDocumentId(String documentId) {
-        this.documentId = documentId;
-    }
-
-    // Address
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    // Type
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
-    }
-
-    // Status
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {   // 🔥 Needed to update UI
-        this.status = status;
-    }
-
-    // Quantity
-    public String getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(String quantity) {
+    public OrderModel(String serviceType, String quantity, String status, String address, String userId) {
+        this.serviceType = serviceType;
         this.quantity = quantity;
+        this.status = status;
+        this.address = address;
+        this.userId = userId;
     }
+
+    // GETTERS (These must match the names used in your Adapter)
+    public String getServiceType() { return serviceType; }
+    public String getQuantity() { return quantity; }
+    public String getStatus() { return status; }
+    public String getAddress() { return address; }
+    public String getUserId() { return userId; }
+    public Object getTimestamp() { return timestamp; }
+
+    @Exclude
+    public String getDocumentId() { return documentId; }
+
+    // SETTERS
+    public void setServiceType(String serviceType) { this.serviceType = serviceType; }
+    public void setQuantity(String quantity) { this.quantity = quantity; }
+    public void setStatus(String status) { this.status = status; }
+    public void setAddress(String address) { this.address = address; }
+    public void setUserId(String userId) { this.userId = userId; }
+
+    @Exclude
+    public void setDocumentId(String documentId) { this.documentId = documentId; }
 }

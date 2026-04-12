@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+        <color name="black">#FF000000</color>
+        <color name="white">#FFFFFFFF</color>
+        <color name="splash_primary_text">#1A1A2E</color>
+        <color name="splash_secondary_text">#0F4C75</color>
+        <color name="splash_accent">#3282B8</color>
+        <color name="splash_accent_dark">#004E89</color>
+        <color name="splash_bg_start">#E8F4F8</color>
+        <color name="splash_bg_end">#B4E7FF</color>
+        <color name="splash_light_tint">#A8D8EA</color>
+
 </resources>
