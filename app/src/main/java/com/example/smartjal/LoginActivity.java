@@ -72,8 +72,12 @@ public class LoginActivity extends AppCompatActivity {
                                 "Login Successful ✅",
                                 Toast.LENGTH_SHORT).show();
 
-                        startActivity(new Intent(LoginActivity.this,
-                                DashboardActivity.class));
+                        // 🔐 Check if user is admin
+                        if (userEmail.equals("admin@smartjal.com")) {
+                            startActivity(new Intent(LoginActivity.this, AdminActivity.class));
+                        } else {
+                            startActivity(new Intent(LoginActivity.this, DashboardActivity.class));
+                        }
                         finish();
 
                     } else {

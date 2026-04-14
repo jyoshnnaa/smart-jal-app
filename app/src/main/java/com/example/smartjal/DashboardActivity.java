@@ -31,6 +31,17 @@ public class DashboardActivity extends AppCompatActivity {
         btnBookNow.setOnClickListener(v ->
                 startActivity(new Intent(this, BookingActivity.class)));
 
+        // 🔥 Emergency Booking
+        findViewById(R.id.btnEmergencyBooking).setOnClickListener(v -> {
+            Intent i = new Intent(this, BookingActivity.class);
+            i.putExtra("isEmergency", true);
+            startActivity(i);
+        });
+
+        // 🔥 Plan an Event
+        findViewById(R.id.btnPlanEvent).setOnClickListener(v ->
+                startActivity(new Intent(this, EventBookingActivity.class)));
+
         // 🔥 Vendor open
         btnVendor.setOnClickListener(v ->
                 startActivity(new Intent(this, VendorActivity.class)));

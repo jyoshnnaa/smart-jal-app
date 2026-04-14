@@ -9,13 +9,20 @@ import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.view.animation.OvershootInterpolator;
 import androidx.appcompat.app.AppCompatActivity;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class SplashActivity extends AppCompatActivity {
+
+    private FirebaseAuth mAuth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
+
+        mAuth = FirebaseAuth.getInstance();
+        FirebaseUser currentUser = mAuth.getCurrentUser();
 
         final View popup = findViewById(R.id.popup_layout);
         final View movingHero = findViewById(R.id.moving_hero_layout);
@@ -49,9 +56,24 @@ public class SplashActivity extends AppCompatActivity {
             }).start();
         }, 2200);
 
-        // STAGE 3: Final transition to Login
+        // STAGE 3: Final transition - Check if user is logged in
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            startActivity(new Intent(SplashActivity.this, LoginActivity.class));
+            Intent nextActivity;
+            
+            // ✅ Check if user is already logged in
+            if (currentUser != null) {
+                // User is logged in - check if admin
+                if (currentUser.getEmail() != null && currentUser.getEmail().equals("admin@smartjal.com")) {
+                    nextActivity = new Intent(SplashActivity.this, AdminActivity.class);
+                } else {
+                    nextActivity = new Intent(SplashActivity.this, DashboardActivity.class);
+                }
+            } else {
+                // User is not logged in - go to Login
+                nextActivity = new Intent(SplashActivity.this, LoginActivity.class);
+            }
+            
+            startActivity(nextActivity);
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
             finish();
         }, 5500); // Wait long enough for the user to see the floating effect

@@ -1,5 +1,6 @@
 package com.example.smartjal;
 
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.view.LayoutInflater;
@@ -12,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
@@ -48,31 +50,40 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
             holder.tvAddress.setVisibility(View.GONE);
         }
 
-        // 2. Dynamic Status Handling (Not just showing "Cancelled")
-        String currentStatus = order.getStatus(); // Fetches actual status from Firebase
+        // 2. Dynamic Status Handling
+        String currentStatus = order.getStatus();
         holder.tvStatus.setText(currentStatus.toUpperCase());
 
-        // 3. Modern Status Styling & Logic
-        // We use hex codes that pop against the splash_premium_bg
-        if ("Cancelled".equalsIgnoreCase(currentStatus)) {
-            holder.tvStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF5252"))); // Vibrant Red
-            holder.btnCancel.setVisibility(View.GONE); // Hide button if already cancelled
-        } else if ("Delivered".equalsIgnoreCase(currentStatus)) {
-            holder.tvStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50"))); // Success Green
-            holder.btnCancel.setVisibility(View.GONE); // Hide button if already delivered
+        // 3. Show URGENT badge for emergency orders
+        if (order.isEmergency()) {
+            holder.tvUrgent.setVisibility(View.VISIBLE);
         } else {
-            // Defaulting to PENDING or PROCESSING
-            holder.tvStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#2196F3"))); // Modern Blue
-            holder.btnCancel.setVisibility(View.VISIBLE); // Show cancel option for active orders
+            holder.tvUrgent.setVisibility(View.GONE);
         }
 
-        // 4. Backend Reaction: Update Firebase on Click
+        // 4. Modern Status Styling & Logic
+        if ("Cancelled".equalsIgnoreCase(currentStatus)) {
+            holder.tvStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF5252")));
+            holder.btnCancel.setVisibility(View.GONE);
+        } else if ("Delivered".equalsIgnoreCase(currentStatus)) {
+            holder.tvStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+            holder.btnCancel.setVisibility(View.GONE);
+        } else if ("out_for_delivery".equalsIgnoreCase(currentStatus)) {
+            holder.tvStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF9800")));
+            holder.btnCancel.setVisibility(View.GONE);
+        } else {
+            holder.tvStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#2196F3")));
+            holder.btnCancel.setVisibility(View.VISIBLE);
+        }
+
+        // 5. Backend Reaction: Update Firebase on Click
         holder.btnCancel.setOnClickListener(v -> {
-            FirebaseFirestore.getInstance().collection("Bookings")
+            FirebaseFirestore.getInstance().collection("Orders")
+                    .document(FirebaseAuth.getInstance().getCurrentUser().getUid())
+                    .collection("userOrders")
                     .document(order.getDocumentId())
                     .update("status", "Cancelled")
                     .addOnSuccessListener(aVoid -> {
-                        // Update local list and notify adapter for instant UI change
                         order.setStatus("Cancelled");
                         notifyItemChanged(position);
                         Toast.makeText(holder.itemView.getContext(), "Order Cancelled Successfully", Toast.LENGTH_SHORT).show();
@@ -80,6 +91,14 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
                     .addOnFailureListener(e -> {
                         Toast.makeText(holder.itemView.getContext(), "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     });
+        });
+
+        // 6. Card click to open order details
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(holder.itemView.getContext(), OrderDetailActivity.class);
+            intent.putExtra("orderId", order.getDocumentId());
+            intent.putExtra("ordersUid", FirebaseAuth.getInstance().getCurrentUser().getUid());
+            holder.itemView.getContext().startActivity(intent);
         });
     }
 
@@ -89,7 +108,7 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
     }
 
     static class OrderViewHolder extends RecyclerView.ViewHolder {
-        TextView tvType, tvQuantity, tvStatus, tvAddress;
+        TextView tvType, tvQuantity, tvStatus, tvAddress, tvUrgent;
         MaterialButton btnCancel;
 
         public OrderViewHolder(@NonNull View itemView) {
@@ -98,6 +117,7 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
             tvQuantity = itemView.findViewById(R.id.tvQuantity);
             tvStatus = itemView.findViewById(R.id.tvStatus);
             tvAddress = itemView.findViewById(R.id.tvAddress);
+            tvUrgent = itemView.findViewById(R.id.tvUrgent);
             btnCancel = itemView.findViewById(R.id.btnCancel);
         }
     }

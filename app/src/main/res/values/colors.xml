@@ -9,5 +9,8 @@
         <color name="splash_bg_start">#E8F4F8</color>
         <color name="splash_bg_end">#B4E7FF</color>
         <color name="splash_light_tint">#A8D8EA</color>
+        <color name="primary_blue">#1565C0</color>
+        <color name="gray">#F5F5F5</color>
+        <color name="light_blue">#E3F2FD</color>
 
 </resources>

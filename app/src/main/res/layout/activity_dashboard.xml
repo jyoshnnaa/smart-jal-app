@@ -168,6 +168,32 @@
 
             </LinearLayout>
 
+            <!-- Emergency Booking Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEmergencyBooking"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="🚨 Emergency Booking"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#D32F2F"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                android:layout_marginTop="20dp"/>
+
+            <!-- Plan an Event Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPlanEvent"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="🎉 Plan an Event"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#6200EA"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                android:layout_marginTop="12dp"/>
+
             <!-- 🔥 NEW VENDOR BUTTON -->
             <Button
                 android:id="@+id/btnVendor"
@@ -176,7 +202,7 @@
                 android:text="Vendor Panel"
                 android:textColor="#FFFFFF"
                 android:backgroundTint="#FF9800"
-                android:layout_marginTop="20dp"/>
+                android:layout_marginTop="12dp"/>
 
         </LinearLayout>
 

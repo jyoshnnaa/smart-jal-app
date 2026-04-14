@@ -34,43 +34,35 @@
         android:textStyle="bold"
         android:layout_marginBottom="16dp"/>
 
-    <!-- COD -->
-    <Button
+    <!-- COD (ONLY PAYMENT METHOD) -->
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCOD"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:text="Cash on Delivery"
         android:backgroundTint="#4CAF50"
-        android:textColor="#FFFFFF"/>
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"/>
 
-    <!-- Google Pay -->
+    <!-- Google Pay (Hidden) -->
     <Button
         android:id="@+id/btnGpay"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:text="Pay with Google Pay"
-        android:layout_marginTop="10dp"
-        android:backgroundTint="#4285F4"
-        android:textColor="#FFFFFF"/>
+        android:layout_height="0dp"
+        android:visibility="gone"/>
 
-    <!-- PhonePe -->
+    <!-- PhonePe (Hidden) -->
     <Button
         android:id="@+id/btnPhonePe"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:text="Pay with PhonePe"
-        android:layout_marginTop="10dp"
-        android:backgroundTint="#5F259F"
-        android:textColor="#FFFFFF"/>
+        android:layout_height="0dp"
+        android:visibility="gone"/>
 
-    <!-- Paytm -->
+    <!-- Paytm (Hidden) -->
     <Button
         android:id="@+id/btnPaytm"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:text="Pay with Paytm"
-        android:layout_marginTop="10dp"
-        android:backgroundTint="#00BAF2"
-        android:textColor="#FFFFFF"/>
+        android:layout_height="0dp"
+        android:visibility="gone"/>
 
 </LinearLayout>

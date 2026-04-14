@@ -45,12 +45,31 @@ public class OrdersActivity extends AppCompatActivity {
 
         loader.setVisibility(View.VISIBLE);
 
-        FirebaseFirestore.getInstance().collection("Bookings")
-                .whereEqualTo("userId", uid)
+        FirebaseFirestore.getInstance().collection("Orders")
+                .document(uid)
+                .collection("userOrders")
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .addSnapshotListener((value, error) -> {
                     loader.setVisibility(View.GONE);
+                    
+                    if (error != null) {
+                        android.util.Log.e("OrdersActivity", "Error fetching orders: " + error.getMessage());
+                        tvEmpty.setVisibility(View.VISIBLE);
+                        tvEmpty.setText("Error loading orders. Please try again.");
+                        return;
+                    }
+                    
                     if (value != null) {
+                        // Check if collection is empty
+                        if (value.isEmpty()) {
+                            android.util.Log.d("OrdersActivity", "No orders found.");
+                            orderList.clear();
+                            adapter.notifyDataSetChanged();
+                            tvEmpty.setVisibility(View.VISIBLE);
+                            tvEmpty.setText("No orders yet. Start your first order!");
+                            return;
+                        }
+                        
                         orderList.clear();
                         for (DocumentSnapshot doc : value.getDocuments()) {
                             OrderModel model = doc.toObject(OrderModel.class);

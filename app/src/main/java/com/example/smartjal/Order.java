@@ -2,7 +2,7 @@ package com.example.smartjal;
 
 public class Order {
 
-    public String id;        // ✅ ADD THIS
+    public String id;
     public String service;
     public String quantity;
     public String address;

@@ -1,5 +1,6 @@
 package com.example.smartjal;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -16,7 +17,7 @@ import java.util.Map;
 public class ProfileActivity extends AppCompatActivity {
 
     EditText etName, etEmail, etPhone, etAddress;
-    Button btnUpdate;
+    Button btnUpdate, btnPaymentHistory, btnLogout;
 
     FirebaseFirestore db;
     FirebaseAuth auth;
@@ -31,6 +32,8 @@ public class ProfileActivity extends AppCompatActivity {
         etPhone = findViewById(R.id.etPhone);
         etAddress = findViewById(R.id.etAddress);
         btnUpdate = findViewById(R.id.btnUpdate);
+        btnPaymentHistory = findViewById(R.id.btnPaymentHistory);
+        btnLogout = findViewById(R.id.btnLogout);
 
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
@@ -66,6 +69,20 @@ public class ProfileActivity extends AppCompatActivity {
                     .addOnSuccessListener(unused ->
                             Toast.makeText(this, "Profile Updated", Toast.LENGTH_SHORT).show()
                     );
+        });
+
+        // 🔥 Payment History
+        btnPaymentHistory.setOnClickListener(v ->
+                startActivity(new Intent(this, PaymentHistoryActivity.class))
+        );
+
+        // 🔥 Logout
+        btnLogout.setOnClickListener(v -> {
+            auth.signOut();
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            finish();
         });
     }
 }

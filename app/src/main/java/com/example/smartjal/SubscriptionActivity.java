@@ -100,6 +100,7 @@ public class SubscriptionActivity extends AppCompatActivity {
             subscription.put("type", type);
             subscription.put("plan", plan);
             subscription.put("quantity", quantity);
+            subscription.put("active", true);
             subscription.put("timestamp", System.currentTimeMillis());
 
             db.collection("Subscriptions")
@@ -109,6 +110,9 @@ public class SubscriptionActivity extends AppCompatActivity {
                         Toast.makeText(this, "Subscription Saved Successfully", Toast.LENGTH_SHORT).show();
                         etQuantity.setText("");
                         loadSubscription(); // 🔥 Refresh UI
+                        
+                        // Schedule subscription reminder notification
+                        NotificationHelper.scheduleSubscriptionReminder(this);
                     })
                     .addOnFailureListener(e ->
                             Toast.makeText(this, "Failed to Save", Toast.LENGTH_SHORT).show());
@@ -123,12 +127,15 @@ public class SubscriptionActivity extends AppCompatActivity {
 
             db.collection("Subscriptions")
                     .document(userId)
-                    .delete()
+                    .update("active", false)
                     .addOnSuccessListener(unused -> {
                         Toast.makeText(this, "Subscription Cancelled", Toast.LENGTH_SHORT).show();
                         tvCurrentType.setText("No Subscription");
                         tvCurrentPlan.setText("");
                         tvCurrentQuantity.setText("");
+                        
+                        // Cancel subscription reminder notification
+                        NotificationHelper.cancelSubscriptionReminder(this);
                     })
                     .addOnFailureListener(e ->
                             Toast.makeText(this, "Failed to Cancel", Toast.LENGTH_SHORT).show());

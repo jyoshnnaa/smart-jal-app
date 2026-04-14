@@ -5,6 +5,8 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,14 +20,27 @@ public class BookingActivity extends AppCompatActivity {
 
     private int quantity = 1;
     private String selectedService = "Water Can";
+    private boolean isEmergency = false;
+    private String vendorId;
     private MaterialCardView cardCan, cardTanker;
     private TextView tvQuantity;
     private EditText etDoor, etStreet, etArea, etMobile;
+    private Switch swEmergency;
+    private TextView tvEmergencyWarning;
+    private LinearLayout llEmergencyWarning;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_booking);
+
+        // Get data from intent
+        vendorId = getIntent().getStringExtra("vendorId");
+
+        // Check if launched as emergency booking
+        if (getIntent().getBooleanExtra("isEmergency", false)) {
+            isEmergency = true;
+        }
 
         // Bind Views
         cardCan = findViewById(R.id.cardCan);
@@ -35,6 +50,23 @@ public class BookingActivity extends AppCompatActivity {
         etStreet = findViewById(R.id.etStreet);
         etArea = findViewById(R.id.etArea);
         etMobile = findViewById(R.id.etMobile);
+        swEmergency = findViewById(R.id.swEmergency);
+        tvEmergencyWarning = findViewById(R.id.tvEmergencyWarning);
+        llEmergencyWarning = findViewById(R.id.llEmergencyWarning);
+
+        // Set emergency switch state if launched with emergency flag
+        swEmergency.setChecked(isEmergency);
+
+        // Emergency toggle listener
+        swEmergency.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            isEmergency = isChecked;
+            if (isChecked) {
+                llEmergencyWarning.setVisibility(android.view.View.VISIBLE);
+                tvEmergencyWarning.setText("Emergency fee: +₹100 will be added to your total");
+            } else {
+                llEmergencyWarning.setVisibility(android.view.View.GONE);
+            }
+        });
 
         // Service Selection
         cardCan.setOnClickListener(v -> updateUI("Water Can"));
@@ -85,19 +117,24 @@ public class BookingActivity extends AppCompatActivity {
             return;
         }
 
-        // Firebase Data Preparation
-        Map<String, Object> order = new HashMap<>();
-        order.put("service", selectedService);
-        order.put("quantity", quantity);
-        order.put("mobile", phone);
-        order.put("address", etDoor.getText().toString() + ", " + etStreet.getText().toString() + ", " + etArea.getText().toString());
-        order.put("status", "Confirmed");
-        order.put("timestamp", System.currentTimeMillis());
+        // Calculate amount
+        double amount = selectedService.equals("Water Can") ? quantity * 50 : 500;
+        if (isEmergency) {
+            amount += 100;
+        }
 
-        FirebaseFirestore.getInstance().collection("Bookings").add(order)
-                .addOnSuccessListener(documentReference -> {
-                    startActivity(new Intent(this, OrderSuccessActivity.class));
-                    finish();
-                });
+        // Navigate to PaymentActivity with order data
+        Intent intent = new Intent(BookingActivity.this, PaymentActivity.class);
+        intent.putExtra("vendorId", vendorId);
+        intent.putExtra("orderId", "ORD" + System.currentTimeMillis());
+        intent.putExtra("waterType", selectedService);
+        intent.putExtra("quantity", quantity);
+        intent.putExtra("address", etDoor.getText().toString() + ", " + etStreet.getText().toString() + ", " + etArea.getText().toString());
+        intent.putExtra("phone", phone);
+        intent.putExtra("amount", amount);
+        intent.putExtra("isEmergency", isEmergency);
+        
+        startActivity(intent);
+        finish();
     }
 }
