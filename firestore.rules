@@ -1,0 +1,141 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== HELPER FUNCTIONS =====
+    function isAuth() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuth() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuth() && get(/databases/$(database)/documents/Users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    function isVendor() {
+      return isAuth() && get(/databases/$(database)/documents/Users/$(request.auth.uid)).data.role == 'vendor';
+    }
+    
+    function isVendorOwner(vendorId) {
+      return isAuth() && request.auth.uid == vendorId;
+    }
+
+    // ===== USERS COLLECTION =====
+    match /Users/{uid} {
+      allow read: if isAuth();
+      allow write: if isOwner(uid);
+      allow delete: if false;
+    }
+
+    // ===== VENDORS COLLECTION =====
+    match /Vendors/{vendorId} {
+      allow get, list: if isAuth();
+      allow create: if isAuth() && request.resource.data.vendorId == request.auth.uid;
+      allow update: if isVendorOwner(vendorId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ===== PRODUCTS COLLECTION =====
+    match /Products/{productId} {
+      allow get, list: if isAuth();
+      allow create: if isVendor() && request.resource.data.vendorId == request.auth.uid;
+      allow update, delete: if isVendorOwner(resource.data.vendorId) || isAdmin();
+    }
+
+    // ===== ORDERS (The Optimized Block) =====
+    // This allows Vendors to find orders sent to them via Collection Group queries
+    match /{path=**}/userOrders/{orderId} {
+      allow read: if isAuth() && (
+        isOwner(resource.data.userId) || 
+        isVendorOwner(resource.data.vendorId) || 
+        isAdmin()
+      );
+    }
+
+    match /Orders/{uid}/userOrders/{orderId} {
+      // READ: User can read their own, Admin can read all
+      allow read: if isAuth() && (isOwner(uid) || isAdmin());
+      
+      // CREATE: 
+      // 1. Must be logged in
+      // 2. Path {uid} must match your ID
+      // 3. The data 'userId' must match your ID
+      allow create: if isAuth() && 
+                    uid == request.auth.uid && 
+                    request.resource.data.userId == request.auth.uid;
+
+      // UPDATE: Allow Customer (to cancel), Vendor (to accept/deliver), or Admin
+      allow update: if isAuth() && (
+        isOwner(uid) || 
+        isAdmin() || 
+        isVendorOwner(resource.data.vendorId)
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // ===== BOOKINGS COLLECTION =====
+    match /Bookings/{bookingId} {
+      allow read: if isAuth() && (
+        isOwner(resource.data.userId) || 
+        isVendorOwner(resource.data.vendorId) || 
+        isAdmin()
+      );
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAuth() && (
+        isOwner(resource.data.userId) || 
+        isVendorOwner(resource.data.vendorId) || 
+        isAdmin()
+      );
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    // ===== SUBSCRIPTIONS =====
+    match /Subscriptions/{uid} {
+      allow read, update: if isAuth() && (isOwner(uid) || isVendorOwner(resource.data.vendorId) || isAdmin());
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    match /SubscriptionPlans/{planId} {
+      allow read: if isAuth();
+      allow create, update: if isVendor() || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ===== PAYMENTS & DEPOSITS =====
+    match /Payments/{uid}/{paymentId} {
+      allow read: if isAuth() && (isOwner(uid) || isAdmin());
+      allow create: if isOwner(uid);
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /Deposits/{uid} {
+      allow read: if isAuth() && (isOwner(uid) || isAdmin());
+      allow create, update: if isOwner(uid) || isAdmin();
+      allow delete: if false;
+    }
+
+    // ===== REVIEWS, NOTIFICATIONS & FALLBACK =====
+    match /Reviews/{reviewId} {
+      allow read: if isAuth();
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow update: if isOwner(resource.data.userId);
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /Notifications/{uid}/{notificationId} {
+      allow read, update: if isOwner(uid);
+      allow create: if isAuth();
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

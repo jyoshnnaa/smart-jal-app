@@ -2,20 +2,21 @@ package com.example.smartjal;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
+import android.util.Patterns;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class LoginActivity extends AppCompatActivity {
 
     EditText email, password;
-    Button loginBtn;
-    TextView goRegister;
+    MaterialButton loginBtn;
+    TextView registerText;
 
     FirebaseAuth mAuth;
 
@@ -24,55 +25,70 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
+        email = findViewById(R.id.etEmail);
+        password = findViewById(R.id.etPassword);
+        loginBtn = findViewById(R.id.btnLogin);
+        registerText = findViewById(R.id.tvRegister);
+
         mAuth = FirebaseAuth.getInstance();
 
-        // ✅ Prevent back navigation if already logged in
-        if (mAuth.getCurrentUser() != null) {
-            Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
+        // Go to Register
+        registerText.setOnClickListener(v ->
+                startActivity(new Intent(LoginActivity.this, RegisterActivity.class))
+        );
+
+        // Login click
+        loginBtn.setOnClickListener(v -> loginUser());
+    }
+
+    private void loginUser() {
+
+        String userEmail = email.getText().toString().trim();
+        String userPassword = password.getText().toString().trim();
+
+        // Validation
+        if (userEmail.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
+            email.setError("Enter valid email");
+            email.requestFocus();
+            return;
         }
 
-        email = findViewById(R.id.email);
-        password = findViewById(R.id.password);
-        loginBtn = findViewById(R.id.loginBtn);
-        goRegister = findViewById(R.id.goRegister);
+        if (userPassword.isEmpty() || userPassword.length() < 6) {
+            password.setError("Enter valid password");
+            password.requestFocus();
+            return;
+        }
 
-        // Go to Register
-        goRegister.setOnClickListener(v -> {
-            startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
-        });
+        // Loading state
+        loginBtn.setEnabled(false);
+        loginBtn.setText("Logging in...");
 
-        // Login logic
-        loginBtn.setOnClickListener(v -> {
+        mAuth.signInWithEmailAndPassword(userEmail, userPassword)
+                .addOnCompleteListener(task -> {
 
-            String userEmail = email.getText().toString().trim();
-            String userPassword = password.getText().toString().trim();
+                    if (task.isSuccessful()) {
 
-            if (userEmail.isEmpty() || userPassword.isEmpty()) {
-                Toast.makeText(this, "Fill all fields", Toast.LENGTH_SHORT).show();
-                return;
-            }
+                        Toast.makeText(this,
+                                "Login Successful ✅",
+                                Toast.LENGTH_SHORT).show();
 
-            mAuth.signInWithEmailAndPassword(userEmail, userPassword)
-                    .addOnCompleteListener(task -> {
-
-                        if (task.isSuccessful()) {
-
-                            Toast.makeText(this, "Login Successful", Toast.LENGTH_SHORT).show();
-
-                            Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
-                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                            startActivity(intent);
-
+                        // 🔐 Check if user is admin
+                        if (userEmail.equals("admin@smartjal.com")) {
+                            startActivity(new Intent(LoginActivity.this, AdminActivity.class));
                         } else {
-
-                            Toast.makeText(this,
-                                    "Login Failed: " + task.getException().getMessage(),
-                                    Toast.LENGTH_LONG).show();
+                            startActivity(new Intent(LoginActivity.this, DashboardActivity.class));
                         }
-                    });
-        });
+                        finish();
+
+                    } else {
+
+                        Toast.makeText(this,
+                                "Login Failed: " + task.getException().getMessage(),
+                                Toast.LENGTH_LONG).show();
+
+                        loginBtn.setEnabled(true);
+                        loginBtn.setText("Login");
+                    }
+                });
     }
 }

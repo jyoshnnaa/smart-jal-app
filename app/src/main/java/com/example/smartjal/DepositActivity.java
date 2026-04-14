@@ -1,7 +1,11 @@
 package com.example.smartjal;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -10,19 +14,13 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 public class DepositActivity extends AppCompatActivity {
 
-    private TextView tvCanDelivered, tvCanCancelled, tvCanActive;
-    private TextView tvTankerDelivered, tvTankerCancelled, tvTankerActive;
+    private TextView tvDeliveredCans, tvReturnedCans, tvPendingBalance;
+    private EditText etReturnCans;
+    private Button btnSubmitReturn;
 
     private FirebaseFirestore db;
     private FirebaseAuth auth;
-
-    private int canDelivered = 0;
-    private int canCancelled = 0;
-    private int canActive = 0;
-
-    private int tankerDelivered = 0;
-    private int tankerCancelled = 0;
-    private int tankerActive = 0;
+    private String userId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,96 +28,103 @@ public class DepositActivity extends AppCompatActivity {
         setContentView(R.layout.activity_deposit);
 
         // 🔹 Connect Views
-        tvCanDelivered = findViewById(R.id.tvCanDelivered);
-        tvCanCancelled = findViewById(R.id.tvCanCancelled);
-        tvCanActive = findViewById(R.id.tvCanActive);
-
-        tvTankerDelivered = findViewById(R.id.tvTankerDelivered);
-        tvTankerCancelled = findViewById(R.id.tvTankerCancelled);
-        tvTankerActive = findViewById(R.id.tvTankerActive);
+        tvDeliveredCans = findViewById(R.id.tvDeliveredCans);
+        tvReturnedCans = findViewById(R.id.tvReturnedCans);
+        tvPendingBalance = findViewById(R.id.tvPendingBalance);
+        etReturnCans = findViewById(R.id.etReturnCans);
+        btnSubmitReturn = findViewById(R.id.btnSubmitReturn);
 
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
 
         if (auth.getCurrentUser() == null) return;
 
-        String userId = auth.getCurrentUser().getUid();
+        userId = auth.getCurrentUser().getUid();
 
-        db.collection("Bookings")
-                .whereEqualTo("userId", userId)
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
+        // Setup return submit button
+        btnSubmitReturn.setOnClickListener(v -> submitCanReturn());
 
-                    resetCounts();
+        // Load deposit data
+        loadDepositData();
+    }
 
-                    queryDocumentSnapshots.getDocuments().forEach(doc -> {
+    private void loadDepositData() {
+        db.collection("Deposits")
+                .document(userId)
+                .addSnapshotListener((snapshot, error) -> {
+                    if (snapshot != null && snapshot.exists()) {
+                        Long delivered = snapshot.getLong("deliveredCans");
+                        Long returned = snapshot.getLong("returnedCans");
 
-                        String status = doc.getString("status");
-                        String type = doc.getString("type");
-                        String qtyString = doc.getString("quantity");
+                        int deliveredCount = delivered != null ? delivered.intValue() : 0;
+                        int returnedCount = returned != null ? returned.intValue() : 0;
+                        int pending = deliveredCount - returnedCount;
 
-                        int quantity = parseQuantity(qtyString);
-
-                        if (type == null || status == null) return;
-
-                        if (type.equals("Water Can")) {
-
-                            if (status.equals("Delivered")) {
-                                canDelivered += quantity;
-                            }
-                            else if (status.equals("Cancelled")) {
-                                canCancelled += quantity;
-                            }
-                            else {
-                                canActive += quantity;
-                            }
-
-                        } else if (type.equals("Water Tanker")) {
-
-                            if (status.equals("Delivered")) {
-                                tankerDelivered += quantity;
-                            }
-                            else if (status.equals("Cancelled")) {
-                                tankerCancelled += quantity;
-                            }
-                            else {
-                                tankerActive += quantity;
-                            }
-                        }
-                    });
-
-                    updateUI();
+                        tvDeliveredCans.setText("Delivered: " + deliveredCount);
+                        tvReturnedCans.setText("Returned: " + returnedCount);
+                        tvPendingBalance.setText("Pending Balance: " + pending);
+                    } else {
+                        // Initialize if doesn't exist
+                        tvDeliveredCans.setText("Delivered: 0");
+                        tvReturnedCans.setText("Returned: 0");
+                        tvPendingBalance.setText("Pending Balance: 0");
+                    }
                 });
     }
 
-    // 🔹 Reset all counters
-    private void resetCounts() {
-        canDelivered = 0;
-        canCancelled = 0;
-        canActive = 0;
+    private void submitCanReturn() {
+        String returnCountStr = etReturnCans.getText().toString().trim();
 
-        tankerDelivered = 0;
-        tankerCancelled = 0;
-        tankerActive = 0;
-    }
-
-    // 🔹 Convert quantity safely
-    private int parseQuantity(String qtyString) {
-        try {
-            return Integer.parseInt(qtyString);
-        } catch (Exception e) {
-            return 1; // fallback
+        if (returnCountStr.isEmpty()) {
+            Toast.makeText(this, "Please enter return count", Toast.LENGTH_SHORT).show();
+            return;
         }
-    }
 
-    // 🔹 Update UI
-    private void updateUI() {
-        tvCanDelivered.setText("Cans Delivered: " + canDelivered);
-        tvCanCancelled.setText("Cans Cancelled: " + canCancelled);
-        tvCanActive.setText("Cans Active: " + canActive);
+        int returnCount;
+        try {
+            returnCount = Integer.parseInt(returnCountStr);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Please enter a valid number", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-        tvTankerDelivered.setText("Tankers Delivered: " + tankerDelivered);
-        tvTankerCancelled.setText("Tankers Cancelled: " + tankerCancelled);
-        tvTankerActive.setText("Tankers Active: " + tankerActive);
+        if (returnCount <= 0) {
+            Toast.makeText(this, "Return count must be greater than 0", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Get current delivered count to validate
+        db.collection("Deposits")
+                .document(userId)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    Long delivered = snapshot.getLong("deliveredCans");
+                    Long returned = snapshot.getLong("returnedCans");
+
+                    int deliveredCount = delivered != null ? delivered.intValue() : 0;
+                    int returnedCount = returned != null ? returned.intValue() : 0;
+                    int available = deliveredCount - returnedCount;
+
+                    if (returnCount > available) {
+                        Toast.makeText(this, "Cannot return more than " + available + " cans", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    // Update returned cans
+                    db.collection("Deposits")
+                            .document(userId)
+                            .update("returnedCans", com.google.firebase.firestore.FieldValue.increment(returnCount))
+                            .addOnSuccessListener(v -> {
+                                Toast.makeText(this, "Return recorded successfully", Toast.LENGTH_SHORT).show();
+                                etReturnCans.setText("");
+                                loadDepositData();
+                            })
+                            .addOnFailureListener(e -> {
+                                Toast.makeText(this, "Failed to record return: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Failed to fetch deposit data: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 }

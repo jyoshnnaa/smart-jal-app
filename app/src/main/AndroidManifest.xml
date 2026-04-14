@@ -4,6 +4,13 @@
 
     <!-- Internet Permission -->
     <uses-permission android:name="android.permission.INTERNET" />
+    
+    <!-- Notification Permission (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    
+    <!-- Media Permissions -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <application
         android:allowBackup="true"
@@ -31,9 +38,22 @@
         <activity android:name=".DashboardActivity" android:exported="false" />
         <activity android:name=".BookingActivity" android:exported="false" />
         <activity android:name=".OrdersActivity" android:exported="false" />
+        <activity android:name=".OrderDetailActivity" android:exported="false" />
         <activity android:name=".ProfileActivity" android:exported="false" />
         <activity android:name=".DepositActivity" android:exported="false" />
         <activity android:name=".SubscriptionActivity" android:exported="false" />
+        <activity android:name=".OrderSuccessActivity" android:exported="false" />
+        <activity android:name=".PaymentActivity" android:exported="false" />
+        <activity android:name=".VendorActivity" android:exported="false" />
+        <activity android:name=".EventBookingActivity" android:exported="false" />
+        <activity android:name=".PaymentHistoryActivity" android:exported="false" />
+        <activity android:name=".AdminActivity" android:exported="false" />
+        <activity android:name=".AdminOrderDetailActivity" android:exported="false" />
+
+        <!-- 🔥 Google Play Services Metadata (REQUIRED FOR FIREBASE) -->
+        <meta-data
+            android:name="com.google.android.gms.version"
+            android:value="@integer/google_play_services_version" />
 
     </application>
 

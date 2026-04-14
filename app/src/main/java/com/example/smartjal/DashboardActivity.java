@@ -3,81 +3,88 @@ package com.example.smartjal;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class DashboardActivity extends AppCompatActivity {
 
-    TextView txtWelcome;
-    Button btnBooking, btnOrders, btnProfile, btnDeposit, btnSubscription, btnLogout;
-
-    FirebaseAuth mAuth;
-    FirebaseFirestore db;
+    CardView cardTanker, cardCan;
+    Button btnBookNow, btnVendor;
+    BottomNavigationView bottomNav;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
-        // 🔥 Connect Views
-        txtWelcome = findViewById(R.id.txtWelcome);
-        btnBooking = findViewById(R.id.btnBooking);
-        btnOrders = findViewById(R.id.btnOrders);
-        btnProfile = findViewById(R.id.btnProfile);
-        btnDeposit = findViewById(R.id.btnDeposit);
-        btnSubscription = findViewById(R.id.btnSubscription);
-        btnLogout = findViewById(R.id.btnLogout);
+        cardTanker = findViewById(R.id.cardTanker);
+        cardCan = findViewById(R.id.cardCan);
+        btnBookNow = findViewById(R.id.btnBookNow);
+        btnVendor = findViewById(R.id.btnVendor);
+        bottomNav = findViewById(R.id.bottomNav);
 
-        mAuth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
+        bottomNav.setSelectedItemId(R.id.nav_home);
 
-        FirebaseUser user = mAuth.getCurrentUser();
-
-        if (user != null) {
-            String userId = user.getUid();
-
-            db.collection("Users")
-                    .document(userId)
-                    .get()
-                    .addOnSuccessListener(documentSnapshot -> {
-                        if (documentSnapshot.exists()) {
-                            String name = documentSnapshot.getString("fullName");
-                            txtWelcome.setText("Welcome, " + name + " 👋");
-                        }
-                    });
-        }
-
-        // 🔥 Booking
-        btnBooking.setOnClickListener(v ->
+        btnBookNow.setOnClickListener(v ->
                 startActivity(new Intent(this, BookingActivity.class)));
 
-        // 🔥 Orders
-        btnOrders.setOnClickListener(v ->
-                startActivity(new Intent(this, OrdersActivity.class)));
+        // 🔥 Emergency Booking
+        findViewById(R.id.btnEmergencyBooking).setOnClickListener(v -> {
+            Intent i = new Intent(this, BookingActivity.class);
+            i.putExtra("isEmergency", true);
+            startActivity(i);
+        });
 
-        // 🔥 Profile
-        btnProfile.setOnClickListener(v ->
-                startActivity(new Intent(this, ProfileActivity.class)));
+        // 🔥 Plan an Event
+        findViewById(R.id.btnPlanEvent).setOnClickListener(v ->
+                startActivity(new Intent(this, EventBookingActivity.class)));
 
-        // 🔥 Deposit
-        btnDeposit.setOnClickListener(v ->
-                startActivity(new Intent(this, DepositActivity.class)));
+        // 🔥 Vendor open
+        btnVendor.setOnClickListener(v ->
+                startActivity(new Intent(this, VendorActivity.class)));
 
-        // 🔥 Subscription
-        btnSubscription.setOnClickListener(v ->
-                startActivity(new Intent(this, SubscriptionActivity.class)));
+        cardTanker.setOnClickListener(v -> {
+            Intent i = new Intent(this, BookingActivity.class);
+            i.putExtra("serviceType", "tanker");
+            startActivity(i);
+        });
 
-        // 🔥 Logout
-        btnLogout.setOnClickListener(v -> {
-            mAuth.signOut();
-            Intent intent = new Intent(this, LoginActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
+        cardCan.setOnClickListener(v -> {
+            Intent i = new Intent(this, BookingActivity.class);
+            i.putExtra("serviceType", "can");
+            startActivity(i);
+        });
+
+        bottomNav.setOnItemSelectedListener(item -> {
+
+            int id = item.getItemId();
+
+            if (id == R.id.nav_home) return true;
+
+            if (id == R.id.nav_orders) {
+                startActivity(new Intent(this, OrdersActivity.class));
+                return true;
+            }
+
+            if (id == R.id.nav_subscription) {
+                startActivity(new Intent(this, SubscriptionActivity.class));
+                return true;
+            }
+
+            if (id == R.id.nav_deposit) {
+                startActivity(new Intent(this, DepositActivity.class));
+                return true;
+            }
+
+            if (id == R.id.nav_profile) {
+                startActivity(new Intent(this, ProfileActivity.class));
+                return true;
+            }
+
+            return false;
         });
     }
 }

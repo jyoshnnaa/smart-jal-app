@@ -1,81 +1,229 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7FA">
+    android:background="@drawable/splash_premium_bg">
 
-    <LinearLayout
-        android:orientation="vertical"
-        android:padding="24dp"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-        <!-- Title -->
-        <TextView
-            android:text="Book Water Service 💧"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#333333"
-            android:layout_marginBottom="24dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
-
-        <!-- Water Type -->
-        <TextView
-            android:text="Select Water Type"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
-
-        <Spinner
-            android:id="@+id/waterType"
-            android:layout_marginBottom="20dp"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-        <!-- Quantity -->
-        <TextView
-            android:text="Quantity"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Book Water Service 💧"
+                android:textColor="#FFFFFF"
+                android:textSize="30sp"
+                android:fontFamily="serif"
+                android:textStyle="bold"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="10dp"/>
 
-        <EditText
-            android:id="@+id/quantity"
-            android:hint="Enter Quantity"
-            android:inputType="number"
-            android:padding="14dp"
-            android:layout_marginBottom="20dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="25dp"
+                android:orientation="horizontal"
+                android:weightSum="2">
 
-        <!-- Address (NEW - Professional Feature) -->
-        <TextView
-            android:text="Delivery Address"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardCan"
+                    android:layout_width="0dp"
+                    android:layout_height="140dp"
+                    android:layout_margin="8dp"
+                    android:layout_weight="1"
+                    app:cardCornerRadius="20dp"
+                    app:cardBackgroundColor="#E6001A33"
+                    app:strokeColor="#FFFFFF"
+                    app:strokeWidth="3dp">
+                    <LinearLayout
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+                        <ImageView
+                            android:layout_width="60dp"
+                            android:layout_height="60dp"
+                            android:src="@drawable/ic_splash_logo"/>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Water Can"
+                            android:textColor="#FFFFFF"
+                            android:fontFamily="serif"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:layout_marginTop="8dp"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-        <EditText
-            android:id="@+id/address"
-            android:hint="Enter Full Address"
-            android:padding="14dp"
-            android:layout_marginBottom="24dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardTanker"
+                    android:layout_width="0dp"
+                    android:layout_height="140dp"
+                    android:layout_margin="8dp"
+                    android:layout_weight="1"
+                    app:cardCornerRadius="20dp"
+                    app:cardBackgroundColor="#99001A33">
+                    <LinearLayout
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+                        <ImageView
+                            android:layout_width="60dp"
+                            android:layout_height="60dp"
+                            android:src="@drawable/ic_tanker_popup"/>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Tanker"
+                            android:textColor="#FFFFFF"
+                            android:fontFamily="serif"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:layout_marginTop="8dp"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
-        <!-- Book Button -->
-        <Button
-            android:id="@+id/bookBtn"
-            android:text="Confirm Booking"
-            android:backgroundTint="#0066FF"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"/>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                app:cardCornerRadius="20dp"
+                app:cardBackgroundColor="#CC001A33">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="15dp">
+                    <Button
+                        android:id="@+id/btnMinus"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:text="-"
+                        android:textSize="26sp"
+                        android:backgroundTint="#FFFFFF"
+                        android:textColor="#001A33"
+                        app:cornerRadius="30dp"/>
+                    <TextView
+                        android:id="@+id/tvQuantity"
+                        android:layout_width="100dp"
+                        android:layout_height="wrap_content"
+                        android:text="1"
+                        android:textAlignment="center"
+                        android:textColor="#FFFFFF"
+                        android:textSize="32sp"
+                        android:fontFamily="serif"
+                        android:textStyle="bold" />
+                    <Button
+                        android:id="@+id/btnPlus"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:text="+"
+                        android:textSize="26sp"
+                        android:backgroundTint="#FFFFFF"
+                        android:textColor="#001A33"
+                        app:cornerRadius="30dp"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-    </LinearLayout>
-</ScrollView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                app:cardCornerRadius="20dp"
+                app:cardBackgroundColor="#33CC0000">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="16dp">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Emergency Booking"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:fontFamily="serif" />
+                    <Switch
+                        android:id="@+id/swEmergency"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:id="@+id/llEmergencyWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:background="#4DFF5252"
+                android:padding="12dp">
+                <TextView
+                    android:id="@+id/tvEmergencyWarning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Emergency fee: +₹100 will be added"
+                    android:textColor="#FF6B6B"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:fontFamily="serif" />
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                app:cardCornerRadius="20dp"
+                app:cardBackgroundColor="#E6000D1A">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <EditText android:id="@+id/etDoorNo" android:hint="Door/Flat No *" android:layout_width="match_parent" android:layout_height="60dp" android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="20sp" android:fontFamily="serif" android:imeOptions="actionNext" android:inputType="text" android:background="@null"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#33FFFFFF"/>
+
+                    <EditText android:id="@+id/etStreet" android:hint="Street Name *" android:layout_width="match_parent" android:layout_height="60dp" android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="20sp" android:fontFamily="serif" android:imeOptions="actionNext" android:inputType="text" android:background="@null"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#33FFFFFF"/>
+
+                    <EditText android:id="@+id/etArea" android:hint="Area/Locality *" android:layout_width="match_parent" android:layout_height="60dp" android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="20sp" android:fontFamily="serif" android:imeOptions="actionNext" android:inputType="text" android:background="@null"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#33FFFFFF"/>
+
+                    <EditText android:id="@+id/etMobile" android:hint="10-Digit Mobile *" android:layout_width="match_parent" android:layout_height="60dp" android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="20sp" android:fontFamily="serif" android:imeOptions="actionDone" android:inputType="phone" android:maxLength="10" android:background="@null"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnConfirmOrder"
+                android:layout_width="match_parent"
+                android:layout_height="70dp"
+                android:layout_marginTop="25dp"
+                android:layout_marginBottom="40dp"
+                android:text="CONFIRM ORDER"
+                android:textSize="20sp"
+                android:fontFamily="serif"
+                android:textStyle="bold"
+                app:cornerRadius="20dp"
+                android:backgroundTint="#FFFFFF"
+                android:textColor="#001A33"/>
+
+        </LinearLayout>
+    </ScrollView>
+</RelativeLayout>

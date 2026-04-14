@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "991994542549",
-    "project_id": "smartjalapp",
-    "storage_bucket": "smartjalapp.firebasestorage.app"
+    "project_number": "169048436613",
+    "project_id": "smart-jal-app",
+    "storage_bucket": "smart-jal-app.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:991994542549:android:312e20930e0f6e16af255c",
+        "mobilesdk_app_id": "1:169048436613:android:fffceadf571af46520deec",
         "android_client_info": {
           "package_name": "com.example.smartjal"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAgUIzyBuAZpAbbzpoh3fQaoLZKHgH-vkU"
+          "current_key": "AIzaSyCvxOpx-HRUaSsLRZY5Z_z7qR6Y65vsSBQ"
         }
       ],
       "services": {
